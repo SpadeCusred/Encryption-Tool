@@ -1,0 +1,159 @@
+{
+ "cells": [
+  {
+   "cell_type": "code",
+   "execution_count": null,
+   "id": "23571fe1-f442-44ce-b0ca-27282987a251",
+   "metadata": {},
+   "outputs": [
+    {
+     "name": "stdout",
+     "output_type": "stream",
+     "text": [
+      "\n",
+      "--- Encryption tool ---\n",
+      "1) Generate a new key\n",
+      "2) Encrypt a message\n",
+      "3) Decrypt a message\n",
+      "4) Encrypt a file\n",
+      "5) Decrypt a file\n",
+      "6) Quit\n"
+     ]
+    },
+    {
+     "name": "stdin",
+     "output_type": "stream",
+     "text": [
+      "Choose:  1\n"
+     ]
+    },
+    {
+     "name": "stdout",
+     "output_type": "stream",
+     "text": [
+      "New key saved to secret.key. Keep it safe - nothing can be decrypted without it.\n",
+      "\n",
+      "--- Encryption tool ---\n",
+      "1) Generate a new key\n",
+      "2) Encrypt a message\n",
+      "3) Decrypt a message\n",
+      "4) Encrypt a file\n",
+      "5) Decrypt a file\n",
+      "6) Quit\n"
+     ]
+    },
+    {
+     "name": "stdin",
+     "output_type": "stream",
+     "text": [
+      "Choose:  3\n"
+     ]
+    }
+   ],
+   "source": [
+    "from cryptography.fernet import Fernet, InvalidToken\n",
+    "from pathlib import Path\n",
+    "KEY_FILE = Path(\"secret.key\")\n",
+    "def generate_key():\n",
+    "    \"\"\"Create a new key and save it to secret.key (only needs doing once).\"\"\"\n",
+    "    key = Fernet.generate_key()\n",
+    "    KEY_FILE.write_bytes(key)\n",
+    "    print(f\"New key saved to {KEY_FILE}. Keep it safe - nothing can be decrypted without it.\")\n",
+    "def load_fernet():\n",
+    "    \"\"\"Load the saved key, or tell the user to generate one first.\"\"\"\n",
+    "    if not KEY_FILE.exists():\n",
+    "        print(\"No key found - choose 1 to generate one first.\")\n",
+    "        return None\n",
+    "    return Fernet(KEY_FILE.read_bytes())\n",
+    "def encrypt_message(message: str, f: Fernet) -> bytes:\n",
+    "    \"\"\"Turn readable text into unreadable ciphertext.\"\"\"\n",
+    "    return f.encrypt(message.encode())\n",
+    "def decrypt_message(token: bytes, f: Fernet) -> str:\n",
+    "    \"\"\"Turn ciphertext back into readable text (fails with the wrong key).\"\"\"\n",
+    "    return f.decrypt(token).decode()\n",
+    "def encrypt_file(path: str, f: Fernet):\n",
+    "    \"\"\"Encrypt any file, writing the encrypted copy as <name>.enc.\"\"\"\n",
+    "    data = Path(path).read_bytes()\n",
+    "    out = path + \".enc\"\n",
+    "    Path(out).write_bytes(f.encrypt(data))\n",
+    "    print(f\"Encrypted {path} -> {out}\")\n",
+    "def decrypt_file(path: str, f: Fernet):\n",
+    "    \"\"\"Decrypt a <name>.enc file back to its original content.\"\"\"\n",
+    "    data = Path(path).read_bytes()\n",
+    "    out = path[:-4] if path.endswith(\".enc\") else path + \".dec\"\n",
+    "    try:\n",
+    "        Path(out).write_bytes(f.decrypt(data))\n",
+    "        print(f\"Decrypted {path} -> {out}\")\n",
+    "    except InvalidToken:\n",
+    "        print(\"Wrong key - this file was not encrypted with the key in secret.key.\")\n",
+    "def main():\n",
+    "    while True:\n",
+    "        print(\"\\n--- Encryption tool ---\")\n",
+    "        print(\"1) Generate a new key\")\n",
+    "        print(\"2) Encrypt a message\")\n",
+    "        print(\"3) Decrypt a message\")\n",
+    "        print(\"4) Encrypt a file\")\n",
+    "        print(\"5) Decrypt a file\")\n",
+    "        print(\"6) Quit\")\n",
+    "        choice = input(\"Choose: \").strip()\n",
+    "        if choice == \"1\":\n",
+    "            generate_key()\n",
+    "        elif choice in (\"2\", \"3\"):\n",
+    "            f = load_fernet()\n",
+    "            if not f:\n",
+    "                continue\n",
+    "            text = input(\"Message: \")\n",
+    "            if choice == \"2\":\n",
+    "                print(\"Encrypted:\", encrypt_message(text, f).decode())\n",
+    "            else:\n",
+    "                try:\n",
+    "                    print(\"Decrypted:\", decrypt_message(text.encode(), f))\n",
+    "                except InvalidToken:\n",
+    "                    print(\"Wrong key.\")\n",
+    "        elif choice == \"4\":\n",
+    "            f = load_fernet()\n",
+    "            if f:\n",
+    "                encrypt_file(input(\"File path: \").strip(), f)\n",
+    "        elif choice == \"5\":\n",
+    "            f = load_fernet()\n",
+    "            if f:\n",
+    "                decrypt_file(input(\"File path (.enc): \").strip(), f)\n",
+    "        elif choice == \"6\":\n",
+    "            break\n",
+    "        else:\n",
+    "            print(\"Pick 1-6.\")\n",
+    "if __name__ == \"__main__\":\n",
+    "    main()"
+   ]
+  },
+  {
+   "cell_type": "code",
+   "execution_count": null,
+   "id": "9d314033-41b0-44a2-8853-6b8a8f887dad",
+   "metadata": {},
+   "outputs": [],
+   "source": []
+  }
+ ],
+ "metadata": {
+  "kernelspec": {
+   "display_name": "anaconda-2025.12-py312",
+   "language": "python",
+   "name": "conda-env-anaconda-2025.12-py312-py"
+  },
+  "language_info": {
+   "codemirror_mode": {
+    "name": "ipython",
+    "version": 3
+   },
+   "file_extension": ".py",
+   "mimetype": "text/x-python",
+   "name": "python",
+   "nbconvert_exporter": "python",
+   "pygments_lexer": "ipython3",
+   "version": "3.12.12"
+  }
+ },
+ "nbformat": 4,
+ "nbformat_minor": 5
+}
