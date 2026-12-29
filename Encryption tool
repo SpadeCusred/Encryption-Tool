@@ -2,7 +2,7 @@ from cryptography.fernet import Fernet, InvalidToken
 from pathlib import Path
 KEY_FILE = Path("secret.key")
 def generate_key():
-    """Create a new key and save it to secret.key (only needs doing once)."""
+    """Create a new key and save it to secret.key"""
     key = Fernet.generate_key()
     KEY_FILE.write_bytes(key)
     print(f"New key saved to {KEY_FILE}. Keep it safe - nothing can be decrypted without it.")
